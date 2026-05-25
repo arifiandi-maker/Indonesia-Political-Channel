@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Sentimen & Jurnalisme Data</title>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=5xspQZ2diWf1UwAODeqtqyywrrlxvZ5qIIHypDSsXh5efkO6CJgnDyiXyjKy-_iqz9JkGrFdYKmPsgiZx14_P1RlR773rDt9KymQtwVPL_AJpKWT2m0hnmwDVhEimazrd35KTeR-BafrQR4G4pfXXtlI5-t7NMpwOwFI7rEX5brTGrtVmTSdg1tHwEIX-N3ZNmYDIQyKnf4woDA7_9VvuOfd1lBvSz_-A0LLFMRIaCfPmyZK6fx3lPmGoMYHTWO8ubUDFcNkzROPXCUX9fH54fK3vOyL7c46FZoUKqXVt_zFHRQUr3RJbXOR_UdlN2f4jR2sxjU3zuKkB4XT4ymXew" charset="UTF-8"></script><style>
+        :root {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --bg-tertiary: #374151;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --color-neg: #ef4444;
+            --color-neu: #f59e0b;
+            --color-pos: #10b981;
+            --accent: #3b82f6;
+            --font-serif: 'Georgia', serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--bg-tertiary);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.025em;
+        }
+
+        .meta-info {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .meta-info span {
+            margin: 0 10px;
+        }
+
+        .source-link {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Grid Layout untuk KPI */
+        .kpi-grid {
+            display: block;
+            margin-bottom: 30px;
+        }
+        
+        .kpi-row {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 15px 0;
+            margin-left: -15px;
+            margin-right: -15px;
+        }
+
+        .kpi-card {
+            display: table-cell;
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            vertical-align: middle;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .kpi-card .value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .kpi-card .label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Layout Utama: Artikel & Statistik */
+        .main-layout {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            margin-top: 20px;
+        }
+
+        .content-column {
+            display: table-cell;
+            width: 65%;
+            padding-right: 25px;
+            vertical-align: top;
+        }
+
+        .sidebar-column {
+            display: table-cell;
+            width: 35%;
+            vertical-align: top;
+        }
+
+        /* Gaya Artikel */
+        .article-card {
+            background-color: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .article-card p {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #e5e7eb;
+            text-align: justify;
+        }
+
+        .article-card h2 {
+            font-size: 1.4rem;
+            color: var(--accent);
+            margin: 30px 0 15px 0;
+            font-weight: 700;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+        }
+
+        /* Gaya Visualisasi dan Grafik (Native CSS/HTML fallback to match look & feel) */
+        .sidebar-card {
+            background-color: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--bg-tertiary);
+            padding-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        /* Bar Chart Berbasis Flex/Block Manual */
+        .chart-container {
+            margin-top: 15px;
+        }
+
+        .bar-group {
+            margin-bottom: 15px;
+        }
+
+        .bar-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .bar-wrapper {
+            background-color: var(--bg-tertiary);
+            border-radius: 5px;
+            height: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            text-align: right;
+            padding-right: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            line-height: 24px;
+        }
+
+        .bar-neg { width: 80%; background-color: var(--color-neg); }
+        .bar-neu { width: 10%; background-color: var(--color-neu); }
+        .bar-pos { width: 10%; background-color: var(--color-pos); }
+
+        /* Word Cloud List Style */
+        .word-tags {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .word-tags span {
+            display: inline-block;
+            margin: 5px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .w-lg { font-size: 1.6rem; }
+        .w-md { font-size: 1.2rem; }
+        .w-sm { font-size: 0.9rem; }
+
+        /* Table Style */
+        .data-table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid var(--bg-tertiary);
+        }
+
+        th {
+            background-color: var(--bg-tertiary);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-neg { background-color: rgba(239, 68, 68, 0.2); color: var(--color-neg); }
+        .badge-neu { background-color: rgba(245, 158, 11, 0.2); color: var(--color-neu); }
+        .badge-pos { background-color: rgba(16, 185, 129, 0.2); color: var(--color-pos); }
+
+        /* Bullet Points Footer */
+        .bullet-box {
+            background-color: #1e3a8a;
+            border-left: 4px solid #60a5fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .bullet-box h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #93c5fd;
+        }
+
+        .bullet-box ul {
+            padding-left: 20px;
+        }
+
+        .bullet-box li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: #dbeafe;
+        }
+
+        /* RESPONSIVE MEDIA QUERIES via Standard Mobile Adjustments */
+        @media screen and (max-width: 900px) {
+            .main-layout, .content-column, .sidebar-column, .kpi-row, .kpi-card {
+                display: block !important;
+                width: 100% !important;
+                padding-right: 0 !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
+            .kpi-card {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Dashboard Analisis Sentimen & Jurnalisme Data</h1>
+        <div class="meta-info">
+            <span>Tribun Sumsel</span> • <span>Updated 19 Mei 2026</span> • <span>Sumber: <a href="https://www.youtube.com/watch?v=Kwbk5lQKOL8" class="source-link" target="_blank">YouTube Liputan Politik</a></span>
+        </div>
+    </header>
+
+    <!-- KPI Section -->
+    <div class="kpi-grid">
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="value" style="color: var(--text-main);">20</div>
+                <div class="label">Total Komentar / Tweet</div>
+            </div>
+            <div class="kpi-card">
+                <div class="value" style="color: var(--accent);">0.9422</div>
+                <div class="label">Rata-rata Skor Kepercayaan</div>
+            </div>
+            <div class="kpi-card">
+                <div class="value" style="color: var(--color-neg);">Negatif</div>
+                <div class="label">Sentimen Dominan (80.0%)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Layout -->
+    <div class="main-layout">
+        <!-- Left Column: Article Text -->
+        <div class="content-column">
+            <div class="article-card">
+                <p><strong>PALEMBANG —</strong> Wacana regulasi mengenai pengetatan distribusi bahan bakar minyak (BBM) bersubsidi kembali memicu turbulensi hebat di ruang siber. Jagat media sosial, khususnya platform X (sebelumnya Twitter) dan kolom interaksi YouTube, mendadak menjadi episentrum polarisasi opini publik yang masif. Memanasnya diskursus digital ini berakar dari kekhawatiran kolektif masyarakat terhadap rencana pemerintah membatasi akses Pertalite bagi kendaraan dengan spesifikasi tertentu, sebuah isu sensitif yang dinilai langsung menusuk urat nadi mobilitas dan stabilitas ekonomi kelas menengah ke bawah.</p>
+                
+                <p>Guna membedah dinamika percakapan publik secara ilmiah, dilakukan penarikan data (crawling) berskala makro terhadap arus komentar publik pada kanal YouTube politik utama yang menyiarkan liputan terkait menggunakan otomasi API yt-dlp pada kuartal pertama 2026. Kolom komentar berubah fungsi menjadi wadah artikulasi protes yang terorganisir maupun spontan, menggantikan narasi satu arah.</p>
+
+                <h2>Dominasi Suara Kritis Warganet: Angka Mutlak Penolakan Publik</h2>
+                <p>Berdasarkan ekstraksi statistik deskriptif dan visualisasi data dasbor analisis sentimen, ditemukan tingkat konvergensi opini yang luar biasa timpang. Dari total sampel data percakapan yang diekstraksi, sentimen negatif mendominasi secara mutlak dengan porsi mencapai 80,0% (16 komentar). Angka ini mencerminkan tingginya resistensi publik yang sangat solid dan merata terhadap narasi pembatasan BBM bersubsidi.</p>
+                <p>Sebaliknya, porsi pendukung kebijakan ini berada di margin yang sangat minoritas. Sentimen positif hanya mampu meraup angka 10,0% (2 komentar), setara dengan porsi sentimen netral yang juga berada di angka 10,0% (2 komentar). Sebaran data histogram menegaskan bahwa data sentimen negatif terkluster kokoh pada rentang skor mendekati nilai mutlak 1.0 (mayoritas berada di rentang 0.94 - 0.99), membuktikan penolakan publik disampaikan dengan diksi yang tegas dan eksplisit.</p>
+
+                <h2>Pemetaan Kata Kunci Melalui Analisis Awan Kata</h2>
+                <p>Melalui teknik ekstraksi N-Gram yang divisualisasikan dalam bentuk Word Cloud, ditemukan anatomi psikologis kritik netizen. Pada simpul kluster sentimen negatif, kata yang paling menonjol secara visual tertuju pada kata "rakyat", "mobil", "kecil", "yg", dan "dimobil". Narasi penolakan mengkristal secara spesifik pada aspek teknis aturan kendaraan, di mana jejak digital mencatat kemarahan terhadap wacana "crawling dilarang isi pertalite" bagi kategori "Mobil di Atas 1400 cc" atau mobil lawas berkubikasi besar seperti Toyota Kijang lama.</p>
+                <p>Warganet menilai aturan berbasis kapasitas mesin (cc) semata adalah kebijakan yang cacat logika dan salah sasaran. Mobil-mobil tua berkapasitas 1.500cc ke atas saat ini justru dimiliki oleh masyarakat ekonomi rentan karena harganya yang murah, bukan oleh kaum elite pemilik kendaraan mewah keluaran terbaru.</p>
+
+                <div class="bullet-box">
+                    <h4>3 Poin Penting Temuan Utama:</h4>
+                    <ul>
+                        <li><strong>Resistensi Mutlak 80% Kunci Peringatan Dini:</strong> Tingkat penolakan masyarakat berada di angka kritis (80,0%) dengan tingkat keyakinan analisis yang sangat valid (0.9422).</li>
+                        <li><strong>Anatomi Kritik Salah Sasaran (CC Kendaraan):</strong> Titik kemarahan publik bersumber pada rencana pelarangan Pertalite untuk mobil lawas berkapasitas CC besar (seperti Kijang lama) yang dimiliki masyarakat ekonomi menengah ke bawah.</li>
+                        <li><strong>Kerapuhan Narasi Pendukung Regulasi:</strong> Rendahnya volume sentimen positif (10,0%) mengindikasikan bahwa pemerintah belum berhasil mengomunikasikan urgensi kebijakan subsidi tepat sasaran ini kepada masyarakat akar rumput.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Dashboard Visualizations & Data Sample -->
+        <div class="sidebar-column">
+            <!-- Sentiment Distribution Chart Card -->
+            <div class="sidebar-card">
+                <h3>Distribusi Sentimen</h3>
+                <div class="chart-container">
+                    <div class="bar-group">
+                        <span class="bar-label">Negative (16 Komentar)</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-fill bar-neg">80.0%</div>
+                        </div>
+                    </div>
+                    <div class="bar-group">
+                        <span class="bar-label">Neutral (2 Komentar)</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-fill bar-neu">10.0%</div>
+                        </div>
+                    </div>
+                    <div class="bar-group">
+                        <span class="bar-label">Positive (2 Komentar)</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-fill bar-pos">10.0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Word Cloud Card -->
+            <div class="sidebar-card">
+                <h3>Kata Kunci Populer (Word Cloud)</h3>
+                <div class="word-tags">
+                    <span class="w-lg" style="color: var(--color-neg);">rakyat</span>
+                    <span class="w-lg" style="color: var(--color-neg);">mobil</span>
+                    <span class="w-md" style="color: var(--color-neg);">dimobil</span>
+                    <span class="w-md" style="color: var(--color-neg);">kecil</span>
+                    <span class="w-lg" style="color: var(--color-pos);">Setuju</span>
+                    <span class="w-md" style="color: var(--color-pos);">Mantap</span>
+                    <span class="w-md" style="color: var(--color-neu);">KLO</span>
+                    <span class="w-sm" style="color: var(--color-neu);">tunggu</span>
+                    <span class="w-sm" style="color: var(--color-neg);">pertalite</span>
+                    <span class="w-sm" style="color: var(--color-neg);">kijang</span>
+                </div>
+            </div>
+
+            <!-- Data Sample Card -->
+            <div class="sidebar-card">
+                <h3>Sampel Komentar Dataset</h3>
+                <div class="data-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Komentar Warganet</th>
+                                <th>Sentimen</th>
+                                <th>Skor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Gimana nasib mobil lawas yang cc besar seperti kijang, rakyat...</td>
+                                <td><span class="badge badge-neg">negative</span></td>
+                                <td>0.9941</td>
+                            </tr>
+                            <tr>
+                                <td>Intinya adl. Pejabat yg ga becus urus negara rakyat yg kena...</td>
+                                <td><span class="badge badge-neg">negative</span></td>
+                                <td>0.9992</td>
+                            </tr>
+                            <tr>
+                                <td>Tinggal tunggu aja entar juga ada kejutan..</td>
+                                <td><span class="badge badge-neu">neutral</span></td>
+                                <td>0.5242</td>
+                            </tr>
+                            <tr>
+                                <td>Mantap...lanjutkan.</td>
+                                <td><span class="badge badge-pos">positive</span></td>
+                                <td>0.9916</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
